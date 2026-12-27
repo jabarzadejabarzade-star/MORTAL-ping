@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MORTAL PING | DNS Smart Selector</title>
+<style>
+:root{color-scheme:dark;--bg:#070b14;--panel:#101a2b;--line:#20334e;--blue:#27a8ff;--cyan:#65ddff;--muted:#9aacc5;--white:#edf6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#12365a 0,transparent 42%),var(--bg);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(960px,92%);margin:36px auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+.brand{font-size:25px;font-weight:900;letter-spacing:1px}.brand span{color:var(--blue)}.status{border:1px solid #1d765b;color:#69e0b3;border-radius:99px;padding:7px 12px;font-size:12px}
+.hero,.card{background:linear-gradient(145deg,#111e32,#0b1321);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 55px #0005}
+h1{font-size:clamp(23px,4vw,34px);margin:0 0 10px}.sub{color:var(--muted);line-height:1.9;margin:0 0 22px}
+.iprow{display:flex;gap:10px;flex-wrap:wrap}.ipbox{flex:1;min-width:210px;background:#07101d;border:1px solid #29415f;border-radius:12px;padding:14px;color:var(--white);font-size:15px}
+button{border:0;border-radius:12px;padding:14px 19px;font-weight:bold;cursor:pointer;background:linear-gradient(100deg,#087bd1,#22b8f4);color:white}
+button:disabled{opacity:.6;cursor:wait}.hint{font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.card h2{font-size:17px;margin:0 0 14px}.metric{font-size:20px;font-weight:bold;direction:ltr;text-align:right}.muted{color:var(--muted);font-size:12px}
+.result{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--line)}.ip{direction:ltr;font-family:monospace;font-size:15px}.tag{font-size:11px;color:#ffcf79;border:1px solid #795b2d;border-radius:99px;padding:5px 8px}
+.notice{margin-top:16px;border:1px solid #5d4b27;background:#211b10;color:#f2d49b;padding:14px;border-radius:12px;font-size:12px;line-height:1.9}
+footer{text-align:center;color:#7186a3;font-size:12px;margin:24px 0}
+@media(max-width:560px){.wrap{margin:20px auto}.hero,.card{padding:18px}.top{align-items:flex-start}.brand{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div class="brand">MORTAL <span>PING</span></div><div class="status">DNS SMART SELECTOR</div></header>
+ <main>
+  <section class="hero">
+   <h1>پیدا کردن DNS مناسب اتصال شما</h1>
+   <p class="sub">IP عمومی خودت رو تشخیص بده و بعد از راه‌اندازی سرویس بررسی، DNSهای قابل‌استفاده برای شبکه‌ات رو مقایسه کن.</p>
+   <div class="iprow">
+    <input id="ip" class="ipbox" placeholder="IP عمومی شما پس از تشخیص نمایش داده می‌شود" readonly>
+    <button id="detect">تشخیص IP من</button>
+   </div>
+   <p id="message" class="hint">برای شروع روی «تشخیص IP من» بزن. این نسخه فعلاً نمونه رابط کاربری است و نتیجه DNS واقعی تولید نمی‌کند.</p>
+  </section>
+  <section class="grid">
+   <div class="card"><h2>اطلاعات اتصال</h2><div class="metric" id="country">—</div><p class="muted">کشور / موقعیت تقریبی IP</p></div>
+   <div class="card"><h2>وضعیت بررسی</h2><div class="metric" id="check">آماده‌به‌کار</div><p class="muted">تست واقعی هنوز متصل نشده است</p></div>
+  </section>
+  <section class="card" style="margin-top:16px">
+   <h2>دو DNS پیشنهادی</h2>
+   <div class="result"><span>DNS شماره ۱</span><span class="tag">نمونه، تست‌نشده</span></div>
+   <div class="result"><span>DNS شماره ۲</span><span class="tag">نمونه، تست‌نشده</span></div>
+   <h2 style="margin-top:22px">۱۰ نتیجه برتر</h2>
+   <p class="muted">پس از اتصال بانک DNS و موتور تست، نتایج واقعی اینجا نمایش داده می‌شوند.</p>
+  </section>
+  <div class="notice">توجه: تشخیص کشور از روی IP فقط تخمینی است. برای سنجش اینکه یک DNS واقعاً از شبکه کاربر پاسخ می‌دهد، باید تست از خود دستگاه کاربر یا یک عامل تست در همان شبکه انجام شود؛ تست سرور سایت به‌تنهایی کافی نیست.</div>
+ </main>
+ <footer>© MORTAL PING — DNS Network Tools</footer>
+</div>
+<script>
+const btn=document.getElementById('detect'), ip=document.getElementById('ip'), msg=document.getElementById('message');
+btn.addEventListener('click', async()=>{
+ btn.disabled=true; msg.textContent='در حال دریافت IP عمومی…';
+ try{
+  const r=await fetch('https://api.ipify.org?format=json',{cache:'no-store'});
+  if(!r.ok) throw new Error('IP lookup failed');
+  const d=await r.json(); ip.value=d.ip;
+  msg.textContent='IP شناسایی شد. این نسخه نمایشی است؛ هنوز تست DNS و تخصیص اختصاصی فعال نشده.';
+ }catch(e){msg.textContent='دریافت IP ممکن نشد. اتصال اینترنت یا محدودیت سرویس را بررسی کن.'}
+ finally{btn.disabled=false}
+});
+</script>
+</body>
+</html>
